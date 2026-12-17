@@ -45,3 +45,9 @@ _No completed deliverables recorded yet._
 - Requested GPT-6.3 Astra at medium effort for the continuous 3D chase camera, wormhole and particle effects, animated planets, atmospheric arrival, and pixel landscape beacons.
 - Playwright recorded the launch, warp, orbit hub, and all three descent and surface sequences without console or page errors. The Node 22 production build passed.
 - Added a database gate for the preview. Verified the switch is closed and all three write policies are restrictive. Verified all ten Drone Farm fields are solvable within the action budget.
+
+### 2026-12-17 — Touchdown and beacon-only revision
+
+- Requested GPT-6.3 Astra at medium effort for the complete frontend revision and GPT-6.2 Sol for non-UI documentation. Subagents could not independently verify their runtime labels. The parent handled integration and release in GPT-6.2 Sol.
+- Added a wormhole exit flash and a planet-free beat, then revealed three spaced-out planets above a centered ship. Added atmospheric approach, visible touchdown with dust, and a first-person finish for each planet. Surface beacons preview only. Challenge interiors are deferred.
+- Luna independently verified normal-motion travel, keyboard access, reduced motion, and 390px no-WebGL fallbacks with no browser errors. Beacon activation did not mount a challenge interior.

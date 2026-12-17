@@ -1,6 +1,6 @@
 "use client";
 import {Canvas, useFrame, useLoader} from "@react-three/fiber";
-import {AdditiveBlending, DoubleSide, BufferGeometry, Mesh, Vector3, Group, TextureLoader, NearestFilter, SRGBColorSpace, BoxGeometry, Float32BufferAttribute, Color} from "three";
+import {AdditiveBlending, DoubleSide, Points, MeshBasicMaterial, ShaderMaterial, BufferGeometry, Mesh, Vector3, Group, TextureLoader, NearestFilter, SRGBColorSpace, BoxGeometry, Float32BufferAttribute, Color} from "three";
 import {mergeGeometries} from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {type RefObject,useEffect,useMemo,useRef,useState} from "react";
 
@@ -114,7 +114,7 @@ const trailFragment=`
  uniform vec3 tint;
  varying vec3 light;
  void main(){
-  gl_FragColor=vec4(mix(tint,vec3(1.),light.x*.8),light.y*light.z);
+  gl_FragColor=vec4(mix(tint,vec3(1.),light.x*.8),light.y*light.z*.7);
  }
 `
 const cloudFragment=`
@@ -139,7 +139,108 @@ const cloudFragment=`
   gl_FragColor=vec4(mix(c,vec3(1.),flash),max(alpha,flash));
  }
 `
+// All sparks in a system share one draw call. The point seeds stay on the GPU.
+const particleVertex=`
+ uniform float time,mode,speed,density,pixelRatio;
+ varying float life,shine;
+ void main(){
+  float a=position.x*6.283185;
+  float u=fract(position.y+time*(.5+.48*position.z));
+  float r=position.z;
+  vec3 p;
+  float size;
+  life=sin(u*3.14159);
+  shine=fract(34.*r);
+  if(mode==0.){
+   // Ion jets originate at the three actual engine bells.
+   float jet=floor(position.x*3.)-1.;
+   float spread=(1.+u*3.8)*r;
+   p=vec3(-16.-u*(17.+speed*22.),abs(jet)+spread*sin(a*3.),jet*7.+spread*cos(a*3.));
+   life=pow(1.-u,.85);
+   size=1.8+3.5*shine;
+  }else if(mode==1.){
+   float z=fract(position.y+time*.14)*82.-41.;
+   float rim=step(.55,r);
+   z=mix(z,sign(z)*(41.+sin(a*16.+time)*1.45),rim);
+   float angle=a+time*(.4+r*.25)+z*.052;
+   float radius=mix(4.8+r*5.2,7.5+3.*u,rim);
+   p=vec3(cos(angle)*radius,sin(angle)*radius,z);
+   size=(2.+6.*shine)*clamp(28./max(1.,-(modelViewMatrix*vec4(p,1.)).z),.36,1.45);
+   life*=.88;
+  }else if(mode==2.){
+   float angle=a+time*(.18+r*.32);
+   float radius=1.1+.32*r;
+   p=vec3(cos(angle)*radius,(position.y-.5)*.22+sin(angle)*.22,sin(angle)*radius);
+   size=1.25+2.*shine;
+   life=.28+.72*life;
+  }else{
+   float radius=.35+u*(2.+r*2.);
+   p=vec3(cos(a)*radius,.04+sin(u*3.14)*(.14+r*.42),sin(a)*radius);
+   size=2.+4.*r;
+  }
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+  gl_PointSize=size*pixelRatio;
+ }`
+const particleFragment=`
+ varying float life,shine;
+ uniform vec3 tint;
+ uniform float strength;
+ void main(){
+  float r=length(gl_PointCoord-.5)*2.;
+  float alpha=pow(max(0.,1.-r),1.25);
+  gl_FragColor=vec4(mix(tint,vec3(1.),shine*.65),alpha*life*strength);
+ }`
+function Sparks({mode,count,color,still}:{mode:number;count:number;color:string;still:boolean}){
+ const ref=useRef<ShaderMaterial>(null!)
+ const seeds=useMemo(()=>{
+  let seed=29
+  return new Float32Array(Array.from({length:count*3},()=>((seed=seed*16807%2147483647)/2147483647)))
+ },[count])
+ const uniforms=useMemo(()=>({time:{value:0},mode:{value:mode},speed:{value:0},tint:{value:new Color(color)},pixelRatio:{value:1},strength:{value:1}}),[mode,color])
+ useFrame(({clock,gl})=>{
+  const material=ref.current
+  material.uniforms.time.value=still?0:clock.elapsedTime
+  material.uniforms.pixelRatio.value=gl.getPixelRatio()
+ })
+ return <points frustumCulled={false}>
+  <bufferGeometry><bufferAttribute attach="attributes-position" args={[seeds,3]}/></bufferGeometry>
+  <shaderMaterial ref={ref} transparent depthWrite={false} blending={AdditiveBlending} uniforms={uniforms} vertexShader={particleVertex} fragmentShader={particleFragment}/>
+ </points>
+}
+
+// A low-poly shelf with a flattened clearing and a drop-off beyond the landing site.
+function makeShelf(planet:number){
+ const colors=[
+  ["#223e2c","#365e2f","#597e35","#779245","#a7b94e"],
+  ["#6b2731","#a63e28","#cc6037","#e88547","#eaa05c"],
+  ["#213369","#3362a4","#4e86cf","#8fbdeb","#a5efff"]
+ ][planet].map(c=>new Color(c))
+ const positions:number[]=[],shades:number[]=[],faces:number[]=[]
+ const steps=124
+ for(let j=0;j<=steps;j++)for(let i=0;i<=steps;i++){
+  const x=(i-steps/2)*.65,z=j*.42-6
+  const ripple=Math.sin(.38*x+.65*z)+.56*Math.sin(1.15*x-.27*z)+.24*Math.sin(2.9*x+1.43*z)
+  const high=ease(Math.abs(x),2,12)
+  const y=high*(1.1+.7*ripple)+.13*ripple*ease(Math.hypot(x,z),3,7)
+  positions.push(x,y,z)
+  const step=Math.max(0,Math.min(4,Math.floor(2.38+ripple*.83+.44*Math.sin(x*58+z*195))))
+  shades.push(...colors[step].toArray())
+  const k=i+j*(steps+1)
+  if(i&&j)faces.push(k-steps-2,k-1,k,k-steps-2,k,k-steps-1)
+ }
+ const geo=new BufferGeometry()
+ geo.setAttribute("position",new Float32BufferAttribute(positions,3))
+ geo.setAttribute("color",new Float32BufferAttribute(shades,3))
+ geo.setIndex(faces)
+ geo.computeVertexNormals()
+ return geo
+}
 function Flight({stage,planet,still,anchor,hover,arrive}:Props){
+ const shelf=useRef<Group>(null!),shadow=useRef<Mesh<BufferGeometry,MeshBasicMaterial>>(null!)
+ const exhaust=useRef<Group>(null!),dust=useRef<Group>(null!)
+ const approach=useMemo(()=>new Vector3(),[])
+ const groundGeometry=useMemo(()=>makeShelf(planet),[planet])
+ const tunnelFX=useRef<ShaderMaterial>(null!),trailFX=useRef<ShaderMaterial>(null!),cloudFX=useRef<ShaderMaterial>(null!)
  const ship=useRef<Group>(null!),flame=useRef<Group>(null!),gate=useRef<Group>(null!),sky=useRef<Group>(null!)
  const worlds=useRef<Group>(null!),terrain=useRef<Group>(null!),cloud=useRef<Mesh>(null!)
  const geometry=useMemo(hull,[]),lines=useMemo(streams,[])
@@ -163,31 +264,31 @@ function Flight({stage,planet,still,anchor,hover,arrive}:Props){
   const warp=stage==="warp",land=stage==="landing",entry=stage==="entry",ground=stage==="surface"
   const flying=warp||land
   state.elapsed+=Math.min(delta,.1)
-  const f=still?1:Math.min(1,state.elapsed/(warp?7.2:5.2))
+  const f=still?1:Math.min(1,state.elapsed/(warp?8.6:8.8))
   if(entry&&anchor.current){
    const rect=anchor.current.getBoundingClientRect()
    state.x=(rect.left+rect.width/2)/w
    state.y=(rect.top+rect.height/2)/h
    state.width=rect.width/w
   }
-  const start=entry?1:warp?1-ease(f,0,.23):0
-  const hub=stage==="hub"?1:warp?ease(f,.75,1):land?1-ease(f,0,.24):0
-  const bank=land?ease(f,0,.24):0
-  const emergence=warp?Math.sin(Math.PI*ease(f,.65,1)):0
-  const travel=entry?0:warp?48*ease(f,.12,.45)+82*ease(f,.365,.736)+25*ease(f,.66,1):155
-  const speed=warp?ease(f,.12,.34)*(1-ease(f,.7,.94)):land?ease(f,.13,.36)*(1-ease(f,.7,.95)):0
-  const density=land?ease(f,.47,.66)*(1-ease(f,.71,.94)):0
-  const firstPerson=ground?1:land?ease(f,.62,.8):0
-  const flash=warp?.94*ease(f,.41,.432)*(1-ease(f,.432,.475))+.72*ease(f,.673,.70)*(1-ease(f,.70,.76)):0
+  const start=entry?1:warp?1-ease(f,0,.18):0
+  const hub=stage==="hub"?1:warp?ease(f,.78,1):land?1-ease(f,0,.16):0
+  const bank=land?ease(f,0,.16):0
+  const emergence=warp?ease(f,.59,.73)*(1-ease(f,.77,1)):0
+  const travel=entry?0:warp?48*ease(f,.1,.365)+82*ease(f,.286,.595)+25*ease(f,.54,1):155
+  const speed=warp?ease(f,.09,.27)*(1-ease(f,.58,.78)):land?ease(f,.09,.23)*(1-ease(f,.41,.62)):0
+  const density=land?ease(f,.31,.445)*(1-ease(f,.465,.647)):0
+  const firstPerson=ground?1:land?ease(f,.84,1):0
+  const flash=warp&&!still?.68*ease(f,.338,.355)*(1-ease(f,.355,.382))+ease(f,.566,.588)*(1-ease(f,.617,.655)):0
   const u=still?0:Math.min(1,delta*5)
   state.px=mix(state.px,pointer.x,u)
   state.py=mix(state.py,pointer.y,u)
   const planeHeight=40,planetDepth=43
-  const hubY=mobile?.866:.815
-  const radius=mobile?Math.min(aspect*.149,.078):Math.min(.124,aspect*.098)
-  worlds.current.visible=stage==="hub"||warp&&f>.47||land&&f<.69
+  const hubY=mobile?.866:.825
+  const radius=mobile?Math.min(aspect*.149,.078):Math.min(.124,aspect*.093)
+  worlds.current.visible=stage==="hub"||warp&&f>.753||land&&f<.452
   worlds.current.children.forEach((world,i)=>{
-   const x=mobile?.235:.5+(i-1)*.293,y=mobile?.305+i*.194:.442
+   const x=mobile?.235:.5+(i-1)*.34,y=mobile?.305+i*.194:.442
    world.position.set((x-.5)*aspect*planeHeight,(.5-y)*planeHeight+(hubY-.5)*9.326,-155+10-planetDepth)
    const hot=hover===i&&stage==="hub"&&!still
    const scale=planeHeight*radius
@@ -200,46 +301,71 @@ function Flight({stage,planet,still,anchor,hover,arrive}:Props){
   })
   target.z+=155
   const yaw=Math.atan2(-target.x,-target.z),pitch=Math.atan2(target.y,Math.hypot(target.x,target.z))
-  const progress=land?Math.pow(Math.max(0,(f-.13)/.54),1.75):0
-  const azimuth=1.19*start+.98*emergence+yaw*bank
-  const elevation=.53*start+.22*emergence-pitch*bank
-  const roll=-.24*start+.24*emergence+.16*speed*Math.sin(f*14)
+  const progress=land?Math.pow(Math.max(0,(Math.min(f,.455)-.09)/.359),1.85):0
+  const plane=land?ease(f,.412,.462):ground?1:0
+  const level=land?ease(f,.49,.727):ground?1:0
+  const settled=land?ease(f,.692,.798):ground?1:0
+  const azimuth=1.19*start-1.46*emergence+yaw*bank*(1-plane)
+  const elevation=.53*start+.14*emergence-pitch*bank*(1-plane)+plane*(.32-.22*level)*(1-firstPerson)
+  const roll=-.24*start-.12*emergence+.105*speed*Math.sin(f*18)*(1-plane)
   camera.rotation.set(-elevation,azimuth,roll,"YXZ")
   const sizeFactor=Math.min(1,aspect/.82)
-  const height=mix(9.326,13,firstPerson)
+  const height=9.326
   const offsetX=(.5-state.x)*start
-  const offsetY=(state.y-.5)*start+(hubY-.5)*hub+.161*(1-start-hub)
-  camera.position.set(offsetX*aspect*height,offsetY*height,height/.932615).applyQuaternion(camera.quaternion)
-  camera.position.z-=travel
-  camera.position.addScaledVector(target,progress)
+  const offsetY=(state.y-.5)*start+(hubY-.5)*hub+.161*(1-start-hub)-plane*.084
+  camera.position.set(offsetX*aspect*height,offsetY*height,10).applyQuaternion(camera.quaternion)
   ship.current.position.copy(target).multiplyScalar(progress)
   ship.current.position.z-=travel
-  ship.current.position.y+=.065*Math.sin(t*1.65)
-  ship.current.rotation.set(0,Math.PI/2+bank*yaw-.82*hub+.12*state.px*(start+hub),bank*pitch,"YZX")
-  ship.current.rotateX(.15*start+.41*hub+.24*speed*Math.sin(f*18)+.095*Math.sin(t*1.8)+.14*state.py)
+  ship.current.position.y+=.065*Math.sin(t*1.65)*(1-settled)
+  const descent=1-ease(f,.4,.805)
+  const altitude=12*descent+1.25*(1-settled)+.235
+  if(plane>0){
+   ship.current.position.lerp(approach.set(0,altitude,-220+36*descent),plane)
+  }
+  camera.position.add(ship.current.position)
+  if(firstPerson){
+   camera.position.lerp(approach.set(0,1.52,-226),firstPerson)
+   camera.position.y+=Math.sin(Math.PI*firstPerson)*.65
+  }
+  ship.current.rotation.set(0,Math.PI/2+bank*yaw*(1-plane)+.1*state.px*start,
+   bank*pitch*(1-plane)+.48*hub-.3*plane*(1-level)+.07*level*(1-settled),"YZX")
+  ship.current.rotateX(.15*start+(.21*speed*Math.sin(f*18)+.05*Math.sin(t*1.8)+.105*state.py*(start+hub))*(1-settled))
   const heroScale=state.width*aspect*height/56
-  ship.current.scale.setScalar(start*heroScale+hub*.037*sizeFactor+(1-start-hub)*.075*sizeFactor)
-  ship.current.visible=!ground&&firstPerson<.75
-  flame.current.scale.x=1+.12*Math.sin(t*28)+speed*.95
-  gate.current.visible=warp&&f<.81
-  gate.current.scale.x=gate.current.scale.y=ease(f,.13,.25)
+  ship.current.scale.setScalar(start*heroScale+hub*.047*sizeFactor+(1-start-hub)*.075*sizeFactor)
+  ship.current.visible=!ground&&firstPerson<.8
+  flame.current.scale.x=(1+.12*Math.sin(t*28)+speed*.95)*(1-settled)
+  flame.current.visible=settled<1
+  exhaust.current.visible=settled<1
+  const engines=(exhaust.current.children[0] as Points<BufferGeometry,ShaderMaterial>).material.uniforms
+  engines.speed.value=speed
+  engines.strength.value=(1.5+speed)*(1-settled)
+  shelf.current.visible=land&&plane===1&&firstPerson<.98
+  shadow.current.position.z=36*descent
+  shadow.current.scale.setScalar((1.4+.84*descent)*sizeFactor)
+  shadow.current.material.opacity=.54*(1-descent)
+  dust.current.visible=land&&f>.665&&f<.9
+  const dustFX=(dust.current.children[0] as Points<BufferGeometry,ShaderMaterial>).material.uniforms
+  dustFX.strength.value=ease(f,.665,.789)*(1-ease(f,.8,.9))*2
+  gate.current.visible=warp&&f<.622&&f>.1
+  gate.current.scale.x=gate.current.scale.y=ease(f,.1,.195)
   gate.current.rotation.z=t*.4
-  sky.current.visible=!ground
+  sky.current.visible=!ground&&plane<1
   data.time.value=t
   data.speed.value=speed
-  data.travel.value=travel+progress*42+speed*t*.01
+  data.travel.value=travel+progress*42
   data.tint.value.set(land?atmosphere[planet]:"#609aff")
   data.density.value=density
   data.flash.value=flash
+  for(const shader of [tunnelFX.current,trailFX.current,cloudFX.current])Object.assign(shader.uniforms,data)
   cloud.current.visible=density+flash>0
-  terrain.current.visible=ground||land&&f>.665
+  terrain.current.visible=ground||land&&f>.448
   terrain.current.position.copy(camera.position)
   terrain.current.quaternion.copy(camera.quaternion)
   terrain.current.children.forEach((layer,i)=>{
-   const depth=i?12:23
-   const zoom=1+(i?.56:.24)*(1-ease(f,.68,1))*(ground?0:1)
+   const depth=i?68:93
+   const zoom=1+(i?.72:.64)*(1-level)+.22*(1-firstPerson)
    layer.scale.set(depth*.932615*aspect*zoom*1.025,depth*.932615*zoom*1.025,1)
-   layer.position.set(state.px*(i?.085:.036),state.py*.035-(zoom-1)*depth*.32,-depth)
+   layer.position.set(state.px*(i?.35:.21),state.py*.2+depth*(.19*(1-level)+.09*(1-firstPerson)),-depth)
   })
   if(flying&&f===1&&!state.done){state.done=true;arrive()}
  })
@@ -249,17 +375,19 @@ function Flight({stage,planet,still,anchor,hover,arrive}:Props){
  <directionalLight position={[2,2,-3]} intensity={1.4} color="#71ceff"/>
  <group ref={ship}>
   <mesh geometry={geometry}><meshStandardMaterial vertexColors roughness={.8}/></mesh>
+  <group ref={exhaust}><Sparks mode={0} color="#33ccff" count={700} still={still}/></group>
   <group ref={flame} position={[-15,0,0]}>{[-7,0,7].map(z=><group key={z} position={[z?-2:0,z?1:0,z]}>{["#2f60ff","#00edff","#f1ffff"].map((c,i)=><mesh key={i} position={[-4+i,0,0]}><boxGeometry args={[12-i*3,1+i,1+i]}/><meshBasicMaterial color={c}/></mesh>)}</group>)}</group>
  </group>
  <group ref={sky}>
   <lineSegments geometry={lines} frustumCulled={false} renderOrder={2}>
-   <shaderMaterial uniforms={data} vertexShader={trailVertex} fragmentShader={trailFragment} transparent depthWrite={false} blending={AdditiveBlending}/>
+   <shaderMaterial ref={trailFX} vertexShader={trailVertex} fragmentShader={trailFragment} transparent depthWrite={false} blending={AdditiveBlending}/>
   </lineSegments>
  </group>
  <group ref={gate} position={[0,0,-89]}>
+  <Sparks mode={1} color="#68dfff" count={6400} still={still}/>
   <mesh rotation-x={Math.PI/2}>
    <cylinderGeometry args={[8,8,82,96,1,true]}/>
-   <shaderMaterial side={DoubleSide} uniforms={data} vertexShader={vertex} fragmentShader={tunnel}/>
+   <shaderMaterial side={DoubleSide} ref={tunnelFX} vertexShader={vertex} fragmentShader={tunnel}/>
   </mesh>
   {[-41,41].map(z=><group key={z} position={[0,0,z]}>
    {Array.from({length:8},(_,n)=><mesh key={n} rotation-z={n*.9}>
@@ -275,6 +403,7 @@ function Flight({stage,planet,still,anchor,hover,arrive}:Props){
    Array.from({length:i?5:1},(_,j)=><mesh key={j} position={[Math.sin(j*1.78+1)*1.22,(j-2)*.14,Math.cos(j*1.78+1)*1.22]}>
     <icosahedronGeometry args={[i?.052:.098,1]}/><meshStandardMaterial color={i?"#ff9564":"#dce9ff"} flatShading/>
    </mesh>)}</group>
+   <Sparks mode={2} color={atmosphere[i]} count={240} still={still}/>
    <mesh scale={1.055}>
     <sphereGeometry args={[1,64,40]}/>
     <shaderMaterial transparent depthWrite={false} blending={AdditiveBlending}
@@ -288,12 +417,19 @@ function Flight({stage,planet,still,anchor,hover,arrive}:Props){
    </mesh>
   </group>)}
  </group>
+ <group ref={shelf} position={[0,0,-220]}>
+  <mesh geometry={groundGeometry}><meshStandardMaterial vertexColors flatShading roughness={1}/></mesh>
+  <mesh ref={shadow} position={[0,.025,0]} rotation-x={-Math.PI/2}>
+   <circleGeometry args={[1,20]}/><meshBasicMaterial color="#090e1a" transparent depthWrite={false}/>
+  </mesh>
+  <group ref={dust}><Sparks mode={3} color={["#d7ff81","#ff9a52","#6ccfff"][planet]} count={940} still={still}/></group>
+ </group>
  <group ref={terrain}>
   {[0,1].map(i=><mesh key={i}><planeGeometry/><meshBasicMaterial map={maps[3+i*3+planet]} toneMapped={false} alphaTest={.5}/></mesh>)}
  </group>
  <mesh ref={cloud} frustumCulled={false} renderOrder={20}>
   <planeGeometry args={[2,2]}/>
-  <shaderMaterial uniforms={data} transparent depthTest={false} depthWrite={false}
+  <shaderMaterial ref={cloudFX} transparent depthTest={false} depthWrite={false}
    vertexShader="varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}" fragmentShader={cloudFragment}/>
  </mesh>
  </>

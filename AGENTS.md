@@ -24,8 +24,8 @@ Use the requested model for each role when Codex makes that model available:
 
 | Role | Preferred model | Responsibility |
 | --- | --- | --- |
-| General coding | GPT-6.2 Sol | Application logic, APIs, data handling, integrations, and challenge mechanics outside visual frontend work. |
-| Design, assets, and frontend | GPT-6.3 Astra | Visual direction, pixel-art/3D assets, animation, transitions, and frontend implementation. |
+| General coding | GPT-6.2 Sol | Repetitive implementation, non-UI application logic, APIs, data handling, integrations, and release tasks. |
+| Design, assets, and frontend | GPT-6.3 Astra, medium effort | All frontend implementation, visual direction, pixel and 3D assets, animation, transitions, and UI fixes. |
 | Research | GPT-6 Luna | Compare technical options, consult current documentation, and record decisions before dependent coding begins. |
 | Review and debugging | GPT-6 Luna | Independently inspect changes, find root causes, and verify fixes against the active goal. |
 

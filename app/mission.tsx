@@ -2,8 +2,7 @@
 import {useRef,useEffect,useState,type FormEvent} from "react";
 import Scene,{type Stage} from "./scene";
 import type {User} from "@supabase/supabase-js";
-import {getSupabase,getProfile,saveProfile,uploadSubmission,type ApplicantProfile} from "./backend";
-import Challenge,{type ChallengeId} from "./challenges";
+import {getSupabase,getProfile,saveProfile,type ApplicantProfile} from "./backend";
 
 const open=process.env.NEXT_PUBLIC_RECRUITMENT_OPEN==="true";
 const planets=[
@@ -23,8 +22,8 @@ async function verify(user:User,entry?:string){
 export default function Mission(){
  const anchor=useRef<HTMLDivElement>(null)
  const [hover,setHover]=useState(-1)
- const [user,setUser]=useState<User|null>(null),[busy,setBusy]=useState(false);
- const [stage,setStage]=useState<Stage>("entry"),[planet,setPlanet]=useState(0),[challenge,setChallenge]=useState<ChallengeId|null>(null);
+ const [busy,setBusy]=useState(false);
+ const [stage,setStage]=useState<Stage>("entry"),[planet,setPlanet]=useState(0),[preview,setPreview]=useState(-1);
  const [signup,setSignup]=useState(false),[still,setStill]=useState(false),[demo,setDemo]=useState(true),[msg,setMsg]=useState("");
  useEffect(()=>{
  const mq=matchMedia("(prefers-reduced-motion: reduce)")
@@ -33,7 +32,7 @@ export default function Mission(){
  },[])
  useEffect(()=>{
  window.scrollTo(0,0)
- setHover(-1)
+ setHover(-1);setPreview(-1)
  },[stage])
  function arrive(){setStage(current=>current==="warp"?"hub":current==="landing"?"surface":current)}
  function launch(){setMsg("");setDemo(true);setStage("warp")}
@@ -45,7 +44,7 @@ export default function Mission(){
  client.auth.getUser().then(async({data})=>{
  if(!live||!data.user)return;
  await verify(data.user);
- if(live){setUser(data.user);setDemo(false);setStage("hub")}
+ if(live){setDemo(false);setStage("hub")}
  }).catch(()=>{if(live)setMsg("Could not restore your application. Log in again.")}).finally(()=>{if(live)setBusy(false)})
  return ()=>{live=false}
  },[stage])
@@ -67,7 +66,7 @@ export default function Mission(){
  if(error)throw Error(error.message)
  if(!data.session||!data.user){setMsg("Check your Gmail to confirm your account, then log in.");setSignup(false);return}
  await verify(data.user,entry_number)
- setUser(data.user);setDemo(false);setStage("warp")
+ setDemo(false);setStage("warp")
  }catch(error){
  await client.auth.signOut({scope:"local"});
  setMsg(error instanceof Error?error.message:"Could not log in. Please try again.")
@@ -78,11 +77,11 @@ export default function Mission(){
  const result=await getSupabase()?.auth.signOut({scope:"local"});
  if(result?.error){setMsg("Could not log out. Please try again.");return}
  }
- setMsg("");setUser(null);setSignup(false);setStage("entry");setChallenge(null);
+ setMsg("");setSignup(false);setStage("entry");
  }
  const selected=planets[planet]
  return <main className={"mission "+stage+" world"+planet}>
- {!challenge&&<Scene stage={stage} anchor={anchor} still={still} hover={hover} planet={planet} arrive={arrive}/>}
+ <Scene stage={stage} anchor={anchor} still={still} hover={hover} planet={planet} arrive={arrive}/>
  <header className="mast">
  <div className="crest"><svg width="39" height="33" viewBox="0 0 13 11" fill="#ff803b" aria-hidden><path d="M6 0h1v2h4v1h1v2h1v3h-1v2H1V8H0V5h1V3h1V2h4z"/><path fill="#07112c" d="M2 4h9v4H2z"/><path fill="white" d="M3 5h2v2H3zM8 5h2v2H8z"/></svg>Robotics Club</div>
  {stage==="entry"?<span className="signal">Recruitment 2027</span>:stage!=="warp"&&stage!=="landing"&&<button className="plain" onClick={leave}>{demo?"Exit demo":"Log out"}</button>}
@@ -109,11 +108,10 @@ export default function Mission(){
  <span className={"visual"+i}><span className="poster"/></span><i/><strong>{name}</strong>{track}
  </button>)}</div>
  </section>}
- {stage==="surface"&&!challenge&&<section className="station">
+ {stage==="surface"&&<section className="station">
  <button className="plain" onClick={()=>setStage("hub")}>← All planets</button>
  <h1>{selected[1]}</h1>
- <div>{([2,4] as const).map((n,i)=><button key={n} onClick={()=>setChallenge(selected[n])}><i aria-hidden/><span><small>{selected[0]} / Problem {i+1}</small>{selected[n+1]}</span></button>)}</div>
+ <div>{([2,4] as const).map((n,i)=><button key={n} aria-expanded={preview===i} onClick={()=>setPreview(preview===i?-1:i)}><i aria-hidden/>{Array.from({length:9},(_,k)=><b aria-hidden key={k} style={{animationDelay:-k*.31+"s",marginLeft:(k*19%36)-18}}/>)}<span><small>{selected[0]} / Problem {i+1}</small>{selected[n+1]}{preview===i&&<em>Preview only</em>}</span></button>)}</div>
  </section>}
- {challenge&&<Challenge id={challenge} onBack={()=>setChallenge(null)} submit={async(payload,files)=>{if(!demo&&user)await uploadSubmission(user,challenge,payload,files)}} demo={demo}/>}
  </main>
 }
