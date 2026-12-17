@@ -1,6 +1,6 @@
 # Robotics Club 2027 Recruitment
 
-A pixel-art 3D recruitment portal for the Robotics Club. Choose **Explore demo** to fly through the wormhole, select Earth, Mars, or Neptune, and follow the ship from atmospheric entry through touchdown. After landing, the camera moves into first person. Each surface shows two named challenge beacons. The demo requires no credentials or applicant information.
+A pixel-art 3D recruitment portal for the Robotics Club. Choose **Explore demo** to open the planet hub. Select Earth, Mars, or Neptune to zoom into its landscape and open either challenge. The demo requires no credentials or applicant information.
 
 ## Run locally
 
@@ -12,6 +12,6 @@ The Supabase migrations in `supabase/migrations` create dedicated 2027 applicant
 
 Before opening recruitment, configure the approved site origin in AMR Auth redirect URLs, verify signup and email delivery with test accounts, and verify cross-account access denial for profiles and attachments. Login currently uses the entry number, personal Gmail, and password. Supporting login with only entry number and password requires a private identity lookup.
 
-## Deferred problem statements
+## Challenge previews
 
-Public navigation ends at the first-person surfaces. The beacons are visual markers. Six problem-statement drafts and sample briefs are preserved in `app/challenges.tsx`, `app/challenge-logic.ts`, and `public/briefs/` for a later milestone. Before opening challenge submissions, replace the sample model and PDFs with organizer-approved assets, verify submission rules and file checks, and use an isolated grader for hidden kinematics tests.
+The demo opens all six shortcuts from the planet surfaces. Earth includes a bounded math grader and a command-driven drone farm, Mars includes two file-based challenges, and Neptune includes a circuit brief and a playable filter puzzle. Replace the draft model and PDFs with organizer-approved originals and verify the live submission paths before opening recruitment.

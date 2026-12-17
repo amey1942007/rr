@@ -40,7 +40,6 @@ button{cursor:pointer;background:none;border:0}
 .flight.ready~* .poster{visibility:hidden}
 .craft .poster{display:block}
 .mission:not(.entry):before{background-size:100% 143%;background-position:top}
-.mission:has(.flight:not(.ready)).surface:before{background-image:var(--ridge),var(--horizon);background-size:100% 100%}
 .world0,.visual0{--planet:url('/art/0.png');--horizon:url('/art/horizon0.png');--ridge:url('/art/ridge0.png');--lamp:#99ffab}
 .world1,.visual1{--planet:url('/art/1.png');--horizon:url('/art/horizon1.png');--ridge:url('/art/ridge1.png');--lamp:#ffb87f}
 .world2,.visual2{--planet:url('/art/2.png');--horizon:url('/art/horizon2.png');--ridge:url('/art/ridge2.png');--lamp:#8cefff}
@@ -56,19 +55,6 @@ button{cursor:pointer;background:none;border:0}
 .routes i:after{content:"";position:absolute;bottom:-2px;left:-2px;background:#7af3ff;width:6px;height:6px}
 .routes strong{display:block;font:700 30px Chakra;color:white;margin:6px 0 2px}
 .routes button:is(:hover,:focus-visible) strong{color:#90f6ff}
-.transit{display:flex;justify-content:space-between;align-items:center;position:absolute;bottom:4%;width:90%;left:5%;font:16px monospace;text-shadow:0 2px 4px #000}
-.transit button,.station .plain{padding:12px;background:#030c24a8}
-.station{padding:1svh 5% 0}
-.station h1{font-size:clamp(27px,3.35vw,58px);margin:1.8svh 0;color:var(--lamp);text-shadow:0 3px #091929}
-.station>div button{position:absolute;left:18%;top:35%;height:37%;padding:0;display:flex;align-items:flex-start;gap:13px;text-align:left;--disc:clamp(48px,4.9vw,90px)}
-.station>div button+button{left:67%;top:41%;height:38%}
-.station i{width:var(--disc);aspect-ratio:1;border:3px solid #f0ffff;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff4,transparent 42%,#000a),var(--planet) center/cover;image-rendering:pixelated;box-shadow:0 0 16px var(--lamp)}
-.station>div button:before,.station>div button:after{content:"";position:absolute;bottom:0;background:white;left:calc(var(--disc) / 2);translate:-50% 0;box-shadow:0 0 5px 2px var(--lamp),0 0 26px 5px var(--lamp)}
-.station>div button:before{width:3px;top:var(--disc)}
-.station>div button:after{width:31px;height:7px;border-radius:50%}
-.station span{border:2px solid var(--lamp);padding:9px 15px 12px;background:#051428dc;max-width:24vw;font:700 clamp(18px,1.85vw,35px)/1.1 Chakra;transition:transform .18s}
-.station small{display:block;margin-bottom:6px;color:var(--lamp)}
-.station button:is(:hover,:focus-visible) span{transform:translateY(-5px);box-shadow:0 0 25px #8deaff52;background:#102038}
 .terminal button:disabled{cursor:default;text-decoration:none;color:#92a0b8}
 @media(max-width:800px){
 .mast{height:64px}.crest{font-size:18px;gap:7px}.signal{font-size:12px}
@@ -85,10 +71,6 @@ button{cursor:pointer;background:none;border:0}
 .routes button>span{position:absolute;left:23.5%;top:50%;translate:-50% -50%}
 .routes strong{font-size:24px;margin-top:0}.routes i{position:absolute;left:calc(23.5% + var(--radius));width:5%;height:2px;top:50%}
 .routes i:after{left:auto;right:0}
-.station>div button{left:10%;top:34%;height:38%;--disc:44px}
-.station>div button+button{left:60%;top:48%;height:31%}
-.station span{padding:8px;position:absolute;top:46px;left:-18px;max-width:none;width:40vw}
-.station small{font-size:12px}.station h1{font-size:clamp(23px,5.5vw,32px)}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .notice{font-size:14px;line-height:1.45;color:#c6d7f7;margin:18px 0 3px;text-align:center}
@@ -97,10 +79,21 @@ button{cursor:pointer;background:none;border:0}
 .terminal input[readonly]{cursor:default}
 @media(max-width:800px){.mission.entry:before{background-size:auto 100%;background-position:18% bottom}}
 
-.station em{font:14px monospace;display:block;margin-top:6px;color:var(--lamp)}
-.station b{pointer-events:none;position:absolute;left:calc(var(--disc) / 2);width:4px;height:4px;bottom:1%;background:white;box-shadow:0 0 7px 2px var(--lamp);animation:float-up 2.85s linear infinite}
 @keyframes float-up{0%,100%{opacity:0}12%,67%{opacity:1}100%{bottom:calc(100% - var(--disc))}}
-.station button[aria-expanded=true] span{background:#071c30;border-color:white}
 @media(min-width:801px){.routes button{padding-inline:1.6%}.routes button:focus-visible{outline-offset:-4px}}
 @media(max-width:800px){.station span{z-index:1}.station em{font-size:12px}.mission:not(.entry):before{background-size:auto 140%}}
-@media(prefers-reduced-motion:reduce){.station b{display:none}}
+.mission.zooming::before,.mission.zooming .flight{transform-origin:var(--zoom-x) var(--zoom-y);animation:planet-zoom .49s cubic-bezier(.4,0,.2,1) both}
+.mission.zooming .map{animation:planet-label-zoom .49s ease both}
+.mission.zooming:not(:has(.flight.ready)) .map{transform-origin:var(--zoom-x) var(--zoom-y);animation-name:planet-zoom}
+.mission.zoom-out::before,.mission.zoom-out .flight,.mission.zoom-out .map{animation-direction:reverse}
+.mission.zooming .routes{pointer-events:none}
+.mission:not(.entry) .mast{justify-content:flex-end}
+.account-nav{display:flex;align-items:center;gap:1rem;color:#d0ddeb;font-size:.9rem}
+.mission.surface .mast{position:relative;z-index:3}
+.planet-speed-lines{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none;animation:planet-lines .49s linear both}
+.planet-speed-lines i{position:absolute;inset-block-start:var(--zoom-y);inset-inline-start:var(--zoom-x);height:var(--weight);width:var(--length);transform-origin:0 50%;transform:rotate(var(--angle)) translateX(var(--offset));opacity:var(--alpha);background:linear-gradient(90deg,transparent,#deefff 45%,#f3fbff);box-shadow:0 0 5px #abd8fe;clip-path:polygon(0 48%,100% 0,100% 100%);animation:streak .49s cubic-bezier(.25,.7,.45,1) both}
+.mission.zoom-out .planet-speed-lines,.mission.zoom-out .planet-speed-lines i{animation-direction:reverse}
+@keyframes planet-zoom{0%{transform:scale(1);opacity:1}76%{opacity:.95}100%{transform:scale(5);opacity:.22}}
+@keyframes planet-label-zoom{0%{opacity:1}42%,100%{opacity:0}}
+@keyframes planet-lines{0%,100%{opacity:0}34%,76%{opacity:1}}
+@keyframes streak{0%{transform:rotate(var(--angle)) translateX(calc(var(--offset) * .48)) scaleX(.3)}100%{transform:rotate(var(--angle)) translateX(calc(var(--offset) * 1.55)) scaleX(1.5)}}

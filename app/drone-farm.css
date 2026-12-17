@@ -1,0 +1,79 @@
+.mission:has(.drone-farm)::before { background: #142820 url('/art/surface-earth.webp') center top / cover no-repeat; }
+.drone-farm .farm-guide { padding-top: 12px; }
+.drone-farm .command-list { display:grid;  }
+.drone-farm .command-list button { font: 14px monospace; padding: 9px 0; }
+.drone-farm .farm-error[role=status] { color:#ffbe95; }
+.drone-farm .farm-view { container-type:inline-size; }
+.drone-farm .farm-view details { margin:0 0 10px; }
+.drone-farm .farm-view [role=status] { margin:12px 0 4px; }
+.drone-farm .farm-map {
+  display:grid; width:min(92%,450px); gap:3px; font:bold clamp(14px,4cqw,22px) monospace;
+}
+.drone-farm .farm-map span {
+  display:grid; place-items:center; background:#406f39; color:#fff; position:relative; aspect-ratio:1.42;
+}
+.drone-farm .farm-map [data-cell="#"] { background:#536076; }
+.drone-farm .farm-map [data-cell="c"] { background:#764920; color:#ffda5b; }
+.drone-farm .farm-map [data-cell="g"] { background:#764920; color:#b2ff57; }
+.drone-farm .farm-map [data-cell="s"] { background:#894c28; }
+.drone-farm .drone-here { box-shadow:inset 0 0 0 3px #87fbff; }
+.drone-farm .drone-here::before { content:"D"; position:absolute; top:0; left:0; color:#031228; background:#87fbff; font-size:12px; }
+@media (max-width:430px) {
+  .drone-farm .console-line { gap:6px; }
+  .drone-farm .challenge-actions button { padding:9px; }
+}
+
+/* Earth field station. Keep both tools in reach of the live field. */
+.challenge-deck:has(.drone-farm) { width:min(1500px,95%); }
+.challenge-columns.drone-farm {
+  --frame:#506e5b; --paper:#f9eccb;
+  --deck-cyan:#b7ed94; --deck-muted:#cedecf;
+  grid-template-columns:minmax(260px,.85fr) minmax(380px,1.48fr) minmax(296px,1fr);
+  grid-template-areas:"editor field guide";
+  gap:clamp(12px,1.4vw,24px);
+  color:var(--paper);
+}
+.drone-farm .farm-view { grid-area:field; }
+.drone-farm .farm-editor { grid-area:editor; }
+.drone-farm .farm-handbook { grid-area:guide; display:grid; gap:18px; min-width:0; }
+.drone-farm .farm-handbook>section, .challenge-columns.drone-farm>div {
+  padding:12px;
+  background:#152522f7;
+  border:3px solid #111f20;
+  box-shadow:inset 0 0 0 2px var(--frame),0 4px 0 #081b1d;
+  clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));
+}
+.drone-farm .farm-handbook h2, .drone-farm>div>.console-line:first-child {
+  margin:-8px -8px 2px; padding:7px 10px; background:#385447;
+  border-bottom:3px solid #0d1e17; box-shadow:inset 0 2px #66856b;
+}
+.drone-farm .farm-handbook h2 { margin-bottom:4px; }
+.drone-farm h2::before { content:""; display:inline-block; height:8px; width:8px; background:#ffca53; box-shadow:3px 3px #956228; margin-right:12px; vertical-align:3px; }
+.drone-farm select, .drone-farm button { font-size:14px; background:#304b40; border:1px solid #68836a; box-shadow:inset 0 -3px #162d24; padding:9px; }
+.drone-farm select { padding:6px; background:#20372f; }
+.drone-farm .command-list button[aria-pressed=true] { background:#526f2b; border-color:#b2dc6e; color:white; }
+.drone-farm .challenge-actions button:first-child { background:#bce466; color:#19321f; border-color:#d9ef94; box-shadow:inset 0 -3px #678935; }
+.drone-farm .farm-editor textarea { background:#101917; border-color:#435448; color:#fbe198; min-height:clamp(240px,35vh,400px); }
+.drone-farm .farm-view .robot-window {
+  margin:10px 0; height:min(85cqw,490px); border:2px solid #46634f;
+  background:linear-gradient(#9abfce96,#87b4a860),url('/art/horizon0.png') center 70%/cover;
+}
+.drone-farm .farm-view strong { color:#ffda78; }
+.drone-farm .farm-view .console-line:not(:first-child) { font-size:14px; }
+.drone-farm .farm-guide p { margin:0; }
+@media(max-width:1050px) {
+  .challenge-columns.drone-farm { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); grid-template-areas:"field editor" "field guide"; }
+}
+@media(max-width:760px) {
+  .challenge-columns.drone-farm { grid-template-columns:minmax(0,1fr); grid-template-areas:"field" "editor" "guide"; }
+  .drone-farm .farm-view { position:static; }
+  .drone-farm .farm-editor textarea { min-height:110px; height:150px; }
+}
+.drone-farm .farm-guide video { width:100%; display:block; aspect-ratio:4/3; background:#10221b; image-rendering:pixelated; }
+.drone-farm .farm-guide { gap:10px; grid-template-columns:minmax(0,1fr); }
+.drone-farm .farm-guide .command-list { grid-template-columns:repeat(auto-fit,minmax(82px,1fr)); }
+.drone-farm .farm-guide .command-list button { padding:9px 0; }
+.drone-farm .command-list span { color:#ffdd77; }
+.drone-farm .farm-sample code { white-space:pre-wrap; display:block; font:15px/1.5 monospace; padding:10px; background:#101917; color:#ffdf89; }
+.drone-farm .farm-sample p { color:#e0eacb; margin:8px 0 0; font-size:15px; }
+.drone-farm .farm-editor textarea { tab-size:4; line-height:1.65; }

@@ -1,0 +1,91 @@
+.cadx {
+  --cadx-night: #091827;
+  --cadx-panel: #0b1c2b;
+  --cadx-edge: #375767;
+  --cadx-copy: #e8f1e8;
+  --cadx-muted: #a9bfca;
+  --cadx-blueprint: #a9dbd0;
+  --cadx-orange: #ffc083;
+  width: min(1230px, 94%);
+  margin: 0 auto;
+  padding: 0 0 32px;
+  color: var(--cadx-copy);
+  font: 16px/1.5 Arial, sans-serif;
+}
+.cadx-heading { margin: 0 0 20px; }
+.cadx-route { margin: 0 0 5px; color: #b4d1d5; font: 14px monospace; }
+.cadx-route span { color: var(--cadx-orange); padding: 0 7px; }
+.cadx-heading h1 { margin: 0; color: white; font: 700 clamp(32px, 3.15vw, 52px)/1.1 Chakra, Arial, sans-serif; }
+.cadx-intro { margin: 6px 0 0; max-width: 64ch; color: var(--cadx-muted); }
+.cadx-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(330px, .85fr); gap: 20px; align-items: start; }
+.cadx-reference, .cadx-upload { min-width: 0; background: #071523f5; border: 1px solid #466080; box-shadow: 0 5px #041024; }
+.cadx-reference { padding: clamp(14px, 1.7vw, 22px); }
+.cadx-reference-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.cadx h2 { margin: 0; font: 700 20px Chakra, Arial, sans-serif; }
+.cadx-provisional { display: inline-flex; align-items: center; gap: 8px; padding: 5px 9px; color: #ffe0bd; background: #382a24; border: 1px solid #795943; font: 12px/1.2 monospace; }
+.cadx-provisional i { width: 7px; height: 7px; background: #ffb66c; box-shadow: 0 0 8px #ff9f49; }
+.cadx-viewport { border: 1px solid #36515d; overflow: hidden; background: #0a1b2a; }
+.cadx-model { display: block; width: 100%; height: auto; }
+.cadx-part { transform-box: fill-box; transform-origin: center; transition: transform 520ms cubic-bezier(.2,.75,.25,1); }
+.cadx-model--exploded .cadx-part--rear { transform: translate(-18px, -30px); }
+.cadx-model--exploded .cadx-part--front { transform: translate(21px, -30px); }
+.cadx-model--exploded .cadx-part--base { transform: translateY(17px); }
+.cadx-callout { transition: opacity 200ms ease; }
+.cadx-model--exploded .cadx-callout { opacity: .32; }
+.cadx-view-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0 15px; border-bottom: 1px solid #294353; }
+.cadx-view-footer p { margin: 0; display: grid; gap: 2px; }
+.cadx-view-footer strong { font-size: 14px; }
+.cadx-view-footer p span { color: var(--cadx-muted); font: 12px monospace; }
+.cadx-toggle { border: 1px solid #557684; padding: 8px 11px; background: #112a39; color: #c8e4df; font: 13px monospace; cursor: pointer; }
+.cadx-toggle:hover { border-color: #a1ddd2; color: white; }
+.cadx-download-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 15px 0 4px; }
+.cadx-download-row > div { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.cadx-file-icon { display: grid; place-items: center; width: 38px; height: 42px; flex: 0 0 auto; color: #ffceb0; background: #35271f; border: 1px solid #9c6548; font: 700 11px monospace; }
+.cadx-download-row p { display: grid; margin: 0; gap: 2px; }
+.cadx-download-row p strong { font-size: 14px; }
+.cadx-download-row small { color: var(--cadx-muted); font-size: 12px; }
+.cadx-download-row a { flex: 0 0 auto; padding: 9px 11px; color: #ffe0bd; border: 1px solid #846144; background: #33271f; text-decoration: none; font: 13px monospace; }
+.cadx-download-row a:hover { background: #513823; }
+.cadx-download-row a span { padding-left: 5px; }
+.cadx-note { margin: 13px 0 0; padding-left: 10px; border-left: 2px solid #f0a45f; color: #c9b9a6; font-size: 12px; line-height: 1.5; }
+.cadx-upload { display: grid; gap: 12px; padding: clamp(16px, 2vw, 24px); }
+.cadx-upload h2 { font-size: 23px; }
+.cadx-step { margin: 0; color: #a8e0d3; font: 12px monospace; }
+.cadx-copy { margin: -5px 0 2px; color: var(--cadx-muted); font-size: 14px; }
+.cadx-drop { min-height: 79px; position: relative; display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px dashed #628391; background: #0a1b29; cursor: pointer; }
+.cadx-drop:hover, .cadx-drop:focus-within { border-color: #b6e8dc; background: #102632; }
+.cadx-drop--ready { border-style: solid; border-color: #62bd9e; }
+.cadx-file-mark { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto; color: #b7f1dd; border: 1px solid #4c897e; background: #153a3b; font: 700 11px monospace; }
+.cadx-file-mark--assembly { color: #d5d4ff; border-color: #6b6b9d; background: #282b4a; }
+.cadx-file-copy { display: grid; gap: 4px; min-width: 0; }
+.cadx-file-copy strong { font-size: 14px; }
+.cadx-file-copy small { overflow: hidden; color: #aac1ca; font: 12px monospace; text-overflow: ellipsis; white-space: nowrap; }
+.cadx-ready { margin-left: auto; color: #8fe1b6; font-size: 20px; }
+.cadx-drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cadx-drop:focus-within { outline: 2px solid #8fe8da; outline-offset: 3px; }
+.cadx-limit, .cadx-pending { margin: 0; color: var(--cadx-muted); font-size: 12px; line-height: 1.5; }
+.cadx-message { margin: 0; color: #a3f4c7; font-size: 13px; }
+.cadx-message--error { color: #ffc29a; }
+.cadx-submit { min-height: 46px; border: 1px solid #ffc084; background: #f09a54; color: #211914; box-shadow: inset 0 2px #ffd3a2, 0 3px #894b30; font: 700 16px Chakra, Arial, sans-serif; cursor: pointer; }
+.cadx-submit:hover:not(:disabled) { background: #ffc084; }
+.cadx-submit:disabled { opacity: .65; cursor: wait; }
+.cadx-pending { text-align: center; }
+.cadx :is(a, button, input):focus-visible { outline: 3px solid #82f4e6; outline-offset: 3px; }
+@media (max-width: 800px) {
+  .cadx-layout { grid-template-columns: minmax(0, 1fr); }
+  .cadx-heading { margin-bottom: 14px; }
+  .cadx-upload { gap: 11px; }
+}
+@media (max-width: 420px) {
+  .cadx { font-size: 15px; }
+  .cadx-reference-top { align-items: flex-start; flex-direction: column; }
+  .cadx-view-footer { align-items: flex-start; flex-direction: column; }
+  .cadx-download-row { align-items: flex-start; flex-direction: column; }
+  .cadx-download-row a { margin-left: 49px; }
+  .cadx-reference { padding: 12px; }
+  .cadx-upload { padding: 14px; }
+  .cadx-file-copy small { max-width: 58vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cadx *, .cadx *::before, .cadx *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

@@ -5,47 +5,113 @@ export const farmLevels = [
   ["Dcg", ".#.", "g.c"],
   ["D..c", "###.", "c..g", ".#.."],
   ["D.gc", ".##.", "g..c", ".g.."],
-  ["D#..c", ".#.#.", ".g.#g", "##.#.", "c...."],
-  ["D.g.g", ".#.#.", "c#c#c", ".#.#.", "g...g"],
-  ["D..#gc", "##.#..", "cg.#c.", ".#.#.#", ".g....", "c.#g.c"],
-  ["D.c#gc", ".#.#.#", "g..#c.", "##g#.#", "cg...g", "c#.c#c"],
+  ["D#..c", ".#.#.", ".s.#g", "##.#.", "c...."],
+  ["D.g.g", ".#.#.", "s#c#s", ".#.#.", "g...g"],
+  ["D..#gc", "##.#..", "cg.#s.", ".#.#.#", ".s....", "c.#g.c"],
+  ["D.c#gc", ".#.#.#", "s..#c.", "##g#.#", "cg...s", "c#.s#c"],
 ];
 
-export type FarmFrame = { x: number; y: number; worked: string[]; harvested: string[] };
-export const initialFarm: FarmFrame = { x: 0, y: 0, worked: [], harvested: [] };
+export type FarmFrame = {
+  x:number; y:number; planted:string[]; worked:string[]; harvested:string[];
+  action:string; line:number;
+};
+export const initialFarm: FarmFrame = {x:0,y:0,planted:[],worked:[],harvested:[],action:"",line:0};
+export function tile(cell:string,key:string,frame:FarmFrame) {
+  if(frame.harvested.includes(key))return ".";
+  if(frame.worked.includes(key))return "c";
+  if(frame.planted.includes(key))return "g";
+  return cell;
+}
 
-export function runFarm(map: string[], source: string) {
-  const frames = [initialFarm];
-  let error = "";
-  for (const [index, line] of source.trim().toLowerCase().split("\n").entries()) {
-    const command = line.trim();
-    if (!command) continue;
-    const match = /^(north|south|west|east|water|harvest)(?:\s+([1-9]|1[0-9]|20))?$/.exec(command);
-    if (!match) { error = `Line ${index + 1} has an unknown command or repeat count.`; break; }
-    const [, action, repeat] = match;
-    for (let step = 0; step < Number(repeat ?? 1); step++) {
-      if (frames.length >= 201) { error = "The program is limited to 200 actions."; break; }
-      const current = frames[frames.length - 1];
-      const x = current.x + (action === "east" ? 1 : action === "west" ? -1 : 0);
-      const y = current.y + (action === "south" ? 1 : action === "north" ? -1 : 0);
-      const cell = map[y]?.[x];
-      const key = `${x},${y}`;
-      if (!cell || cell === "#") { error = `Line ${index + 1} hits the field boundary or a rock.`; break; }
-      if (action === "water" && cell !== "g") { error = `Line ${index + 1} needs a seed tile to water.`; break; }
-      if (action === "harvest" && !(cell === "c" || current.worked.includes(key))) {
-        error = `Line ${index + 1} needs a ripe crop. Water seeds first.`;
-        break;
+export const farmUnlocks = {
+  right:1, harvest:1, down:2, left:2, up:3, water:4, for:5, if:6, plant:7
+} as const;
+export type FarmCommand = keyof typeof farmUnlocks;
+type Instruction = {
+  line:number; action:FarmCommand; count?:number;
+  body?:Instruction[]; otherwise?:Instruction[];
+};
+
+// Parse only this miniature Python grammar, including branches that never execute.
+function parseFarm(source:string,field:number) {
+  if(source.length>4000)throw Error("Keep programs within 4,000 characters.");
+  const lines=source.split("\n").map((raw,i)=>{
+    const code=raw.split("#")[0].trimEnd().replace(/\t/g,"    ");
+    return {line:i+1,text:code.trimStart(),indent:code.length-code.trimStart().length};
+  }).filter(row=>row.text);
+  let cursor=0;
+  function block(indent:number,depth:number):Instruction[]{
+    if(depth>10)throw Error("Use at most 10 nested blocks.");
+    const commands:Instruction[]=[];
+    while(cursor<lines.length){
+      const {line,text,indent:spaces}=lines[cursor];
+      if(spaces<indent)break;
+      if(spaces>indent)throw Error("Check the indentation on line "+line+".");
+      cursor++;
+      const call=/^drone\.(left|right|up|down|plant|water|harvest)\(\s*\)$/.exec(text);
+      const loop=/^for +([a-zA-Z_]\w*) +in +range\(\s*([1-9]|1\d|20)\s*\)\s*:$/.exec(text);
+      const condition=/^if +drone\.is_ripe\(\s*\)\s*:$/.test(text);
+      if(!call&&!loop&&!condition)throw Error("Line "+line+" does not match a command in the guide.");
+      if(loop&&["drone","range","if","for","in","else"].includes(loop[1]))throw Error("Use i as the loop name on line "+line+".");
+      const action=(call?call[1]:loop?"for":"if") as FarmCommand;
+      if(farmUnlocks[action]>field)throw Error(action+" unlocks in field "+farmUnlocks[action]+".");
+      const command:Instruction={line,action};
+      function body(){
+        const next=lines[cursor];
+        if(!next||next.indent<=indent)throw Error("Indent a command after line "+lines[cursor-1].line+".");
+        return block(next.indent,depth+1);
       }
+      if(loop)command.count=Number(loop[2]);
+      if(loop||condition)command.body=body();
+      if(condition&&lines[cursor]?.indent===indent&&/^else\s*:$/.test(lines[cursor].text)){
+        cursor++;
+        command.otherwise=body();
+      }
+      commands.push(command);
+    }
+    return commands;
+  }
+  return block(0,0);
+}
+
+export function runFarm(map:string[],source:string) {
+  const frames=[initialFarm];
+  const field=farmLevels.findIndex(level=>level.join("/")===map.join("/"))+1;
+  let error="",steps=0;
+  function run(commands:Instruction[]){
+    for(const {action,line,count,body,otherwise} of commands){
+      if(++steps>3000)throw Error("Shorten the loops in your program.");
+      const last=frames[frames.length-1];
+      if(action==="for"){
+        for(let j=0;j<count!;j++)run(body!);
+        continue;
+      }
+      if(action==="if"){
+        const ripe=tile(map[last.y][last.x],last.x+","+last.y,last)==="c";
+        run(ripe?body!:otherwise??[]);
+        continue;
+      }
+      if(frames.length>=201)throw Error("The program is limited to 200 actions.");
+      const x=last.x+Number(action==="right")-Number(action==="left");
+      const y=last.y+Number(action==="down")-Number(action==="up");
+      const key=x+","+y;
+      const cell=tile(map[y]?.[x],key,last);
+      if(!cell||cell==="#")throw Error("Line "+line+" hits a rock or the field boundary.");
+      if(action==="plant"&&cell!=="s")throw Error("Line "+line+" needs a brown soil plot.");
+      if(action==="water"&&cell!=="g")throw Error("Line "+line+" needs a seedling.");
+      if(action==="harvest"&&cell!=="c")throw Error("Line "+line+" needs ripe wheat.");
       frames.push({
-        x, y,
-        worked: action === "water" ? [...current.worked, key] : current.worked,
-        harvested: action === "harvest" && !current.harvested.includes(key) ? [...current.harvested, key] : current.harvested,
+        x,y,action,line,
+        planted:action==="plant"?[...last.planted,key]:last.planted,
+        worked:action==="water"?[...last.worked,key]:last.worked,
+        harvested:action==="harvest"?[...last.harvested,key]:last.harvested,
       });
     }
-    if (error) break;
   }
-  const target = map.join("").match(/[cg]/g)?.length ?? 0;
-  return { frames, error, target, solved: !error && frames[frames.length - 1].harvested.length === target };
+  try { run(parseFarm(source,field||farmLevels.length)); }
+  catch(reason){error=reason instanceof Error?reason.message:"Check your program."}
+  const target=map.join("").match(/[cgs]/g)?.length??0;
+  return {frames,error,target,solved:!error&&frames[frames.length-1].harvested.length===target};
 }
 
 const size = 128;

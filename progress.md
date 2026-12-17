@@ -51,3 +51,18 @@ _No completed deliverables recorded yet._
 - Requested GPT-6.3 Astra at medium effort for the complete frontend revision and GPT-6.2 Sol for non-UI documentation. Subagents could not independently verify their runtime labels. The parent handled integration and release in GPT-6.2 Sol.
 - Added a wormhole exit flash and a planet-free beat, then revealed three spaced-out planets above a centered ship. Added atmospheric approach, visible touchdown with dust, and a first-person finish for each planet. Surface beacons preview only. Challenge interiors are deferred.
 - Luna independently verified normal-motion travel, keyboard access, reduced motion, and 390px no-WebGL fallbacks with no browser errors. Beacon activation did not mount a challenge interior.
+
+### 2026-12-17 — Touchdown preview deployed
+
+- Vercel marked commit `aa2e87d` ready. Recorded all three descents, all six beacon labels, and return to entry without browser errors.
+
+### 2026-12-17 — Earth kinematics grading implemented
+
+- Requested GPT-6.3 Astra at medium effort for a shared bounded expression parser and server-only 100-case grader. Runtime identity was unconfirmed by the subagent.
+- Standalone TypeScript compilation and 28 direct checks passed. Correct formulas in degrees or radians scored 100/100, a constant solution scored 0/100, and malformed or over-budget input was rejected. Browser integration remains in progress.
+
+### 2026-12-17 — Earth walkthrough and planet artwork verified locally
+
+- The desktop Playwright walkthrough reached Earth from the entry, evaluated the visible arm sample at `(3, 4)`, scored 100/100, cleared a Drone Farm field, exercised the command guide, loaded its video, and returned to entry without browser errors. Astra also verified all ten fields and the narrow-screen and no-WebGL paths.
+- Tested entry validation, confirmation, login, and logout on a separate local server with mocked Auth. No requests went to AMR. Three new 1024 × 512 planet textures rendered in the orbit view and passed the wrap seam check.
+- User requested approval of the transition clips before integration or deployment. Live applications remain closed.

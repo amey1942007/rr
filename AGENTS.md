@@ -44,6 +44,8 @@ These preferences persist in this file for future chats in this project. Codex s
 
 ## Design, research, and verification
 
+- Deliver finished graphics, UI, and production assets. Use original assets and the user's supplied artwork as requested. Keep draft artwork and placeholders out of completed deliverables. Use Blender, MCP, or other available tools when they improve the result.
+- Inspect assets in the actual interface at desktop and mobile sizes. Fix blur, visible seams, poor crops, broken lighting, and inconsistent pixel scale before marking the work complete. Design for clear content hierarchy and well-framed controls.
 - For frontend tasks, use the installed `frontend-design` and `frontend-3d-motion` skills. Preserve the brief's pixel-art space identity and real 3D experience; keep forms, text, and controls accessible HTML layered with the scene where appropriate.
 - Target smooth motion at 60 FPS and maintain at least 30 FPS on the agreed reference device. Respect reduced-motion preferences and provide a usable fallback when WebGL is unavailable.
 - Use Context7 for current documentation on selected libraries and versions. Prefer primary documentation and record consequential technical choices in `current_goal.md` plus `progress.md` before coding depends on them.

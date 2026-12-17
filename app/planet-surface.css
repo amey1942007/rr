@@ -1,0 +1,300 @@
+.mission.surface:has(.planet-surface) {
+  display: flex;
+  height: auto;
+  min-height: 100svh;
+  flex-direction: column;
+  background: #060d19;
+}
+
+.mission.surface:has(.planet-surface) .mast {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 1;
+  border-bottom: 1px solid #d2e4ff22;
+}
+
+.station.planet-surface {
+  --surface-image: url('/art/surface-earth.webp');
+  --surface-planet: url('/art/0.png');
+  --surface-accent: #b7fda6;
+  --surface-ink: #091612;
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 390px;
+  padding: 0;
+}
+
+.station.planet-surface-mars {
+  --surface-image: url('/art/surface-mars.webp');
+  --surface-planet: url('/art/1.png');
+  --surface-accent: #ffc692;
+  --surface-ink: #1d0d10;
+}
+
+.station.planet-surface-neptune {
+  --surface-image: url('/art/surface-neptune.webp');
+  --surface-planet: url('/art/2.png');
+  --surface-accent: #98f4ff;
+  --surface-ink: #081a2a;
+}
+
+.planet-surface-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin: 0;
+  background: var(--surface-image) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.planet-surface-controls {
+  position: relative;
+  display: flex;
+  padding: clamp(12px, 2vw, 32px);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.station .planet-surface-title {
+  width: fit-content;
+  margin: 0;
+  padding: .24em .43em .33em;
+  border: 1px solid var(--surface-accent);
+  box-shadow: inset 0 0 0 2px #0006, 0 0 16px #0009;
+  background: var(--surface-ink);
+  color: #f1fff8;
+  font: 700 clamp(24px, 3.15vw, 54px) / 1 Chakra, sans-serif;
+  letter-spacing: .025em;
+  text-shadow: 2px 2px #000;
+  text-transform: uppercase;
+}
+
+.planet-surface-back {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0 .9rem;
+  border: 1px solid var(--surface-accent);
+  background: var(--surface-ink);
+  color: #f1fff8;
+  font: 700 clamp(15px, 1.25vw, 20px) / 1 Chakra, sans-serif;
+}
+
+.station .planet-surface-back span {
+  position: static;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--surface-accent);
+  font: inherit;
+}
+
+.station .planet-surface-back:hover {
+  color: var(--surface-accent);
+}
+
+.planet-beacons {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.planet-beacons li {
+  --beacon-x: 15%;
+  --beacon-y: 30%;
+  --beacon-height: 43%;
+}
+
+.planet-beacons li:nth-child(2) {
+  --beacon-x: 67%;
+  --beacon-y: 36%;
+  --beacon-height: 45%;
+}
+
+.planet-surface-earth .planet-beacons li:nth-child(2) {
+  --beacon-height: 37%;
+}
+
+.planet-beacon {
+  position: absolute;
+  inset: var(--beacon-y) auto auto var(--beacon-x);
+  display: flex;
+  width: min(25%, 380px);
+  min-height: 44px;
+  height: var(--beacon-height);
+  gap: clamp(7px, 1vw, 16px);
+  align-items: flex-start;
+  padding: 0;
+  text-align: left;
+}
+
+.station .planet-beacon-signal {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: clamp(31px, 4vw, 77px);
+  height: 100%;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(#f7ffff, var(--surface-accent)) center / 3px calc(100% - 2px) no-repeat;
+  filter: drop-shadow(0 0 4px var(--surface-accent)) drop-shadow(0 0 9px var(--surface-accent));
+}
+
+.planet-beacon-signal::before {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, #fff5, transparent 46%, #000c), var(--surface-planet) center / cover;
+  content: "";
+  image-rendering: pixelated;
+}
+
+.planet-beacon-signal::after {
+  position: absolute;
+  inset: auto 27% 0;
+  height: 5px;
+  border-radius: 50%;
+  background: #f4fff8;
+  box-shadow: 0 0 7px var(--surface-accent);
+  content: "";
+}
+
+.station .planet-beacon-label {
+  position: relative;
+  inset: auto;
+  display: grid;
+  width: auto;
+  padding: .52em 1.45em .6em .65em;
+  gap: .15em;
+  border: 1px solid var(--surface-accent);
+  background: var(--surface-ink);
+  box-shadow: inset 0 0 0 2px #0007, 2px 3px #0009;
+  font: 700 clamp(17px, 1.6vw, 28px) / 1.08 Chakra, sans-serif;
+  color: #f1fff8;
+}
+
+.station .planet-beacon-label small {
+  margin: 0;
+  color: var(--surface-accent);
+  font: 600 .61em / 1.1 monospace;
+  letter-spacing: .075em;
+}
+
+.station .planet-beacon-label b {
+  position: absolute;
+  inset: auto .44em .55em auto;
+  display: block;
+  width: auto;
+  background: none;
+  color: var(--surface-accent);
+  box-shadow: none;
+  font: inherit;
+  animation: none;
+}
+
+.station .planet-beacon:is(:hover, :focus-visible) .planet-beacon-label {
+  border-color: #fff;
+  background: #0b1723;
+  box-shadow: 0 0 14px var(--surface-accent);
+  transform: none;
+}
+
+.station .planet-beacon:focus-visible {
+  outline: none;
+}
+
+.station .planet-beacon:focus-visible .planet-beacon-label {
+  outline: 3px solid var(--surface-accent);
+  outline-offset: 4px;
+}
+
+.station .planet-beacon:is(:hover, :focus-visible) .planet-beacon-signal {
+  background-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+@media (max-width: 700px) {
+  .station.planet-surface {
+    min-height: calc(100svh - 64px);
+    padding: 0 16px 24px;
+    background: #060d19;
+  }
+
+  .planet-surface-art {
+    inset: 0;
+    background-color: var(--surface-ink);
+    background-size: auto 78%;
+    background-position: 51% 0;
+    mask-image: linear-gradient(#000 65%, transparent 80%);
+  }
+
+  .planet-surface-neptune .planet-surface-art {
+    background-size: auto 68%;
+    background-position: 65% 0;
+    mask-image: linear-gradient(#000 58%, transparent 70%);
+  }
+
+  .planet-surface-earth .planet-surface-art {
+    background-size: auto 68%;
+    background-position: 69% 0;
+    mask-image: linear-gradient(#000 57%, transparent 74%);
+  }
+
+  .planet-surface-controls {
+    display: grid;
+    padding: 9px 0 0;
+    justify-content: stretch;
+  }
+
+  .planet-surface-controls .planet-surface-back {
+    grid-row: 1;
+    margin: 0 auto 7px 0;
+  }
+
+  .station .planet-surface-title {
+    font-size: clamp(19px, 5.3vw, 30px);
+    text-wrap: balance;
+  }
+
+  .planet-beacons {
+    display: grid;
+    position: relative;
+    gap: 10px;
+    margin: max(20svh, 115px) auto 0;
+    width: min(100%, 370px);
+  }
+
+  .planet-surface-earth .planet-beacons {
+    margin-top: max(42svh, 218px);
+  }
+
+  .station .planet-beacon {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+
+  .station .planet-beacon-signal {
+    display: none;
+  }
+
+  .station .planet-beacon-label {
+    width: 100%;
+    height: auto;
+    min-height: 52px;
+    padding: .56em 1.55em .56em .8em;
+    clip-path: none;
+    white-space: normal;
+  }
+
+}
