@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 835 >>
+stream
+BT /F1 22 Tf 55 735 Td (Three-Roller Launcher) Tj /F1 12 Tf 19 TL T* (Draft problem brief - Robotics Club 2027) Tj T* () Tj T* (Three equally spaced rollers guide a regulation-size basketball through) Tj T* (the shared opening. In this draft case, each contact surface moves forward) Tj T* (at 6 m/s. Assume identical roller speeds, symmetric contact and no slip.) Tj T* (Assume the incoming ball is centered and the launch takes place indoors.) Tj T* () Tj T* (Calculate the outgoing ball speed and angular speed. State how the three) Tj T* (contact velocity conditions constrain translation and spin. Include units) Tj T* (and the assumptions behind your result.) Tj T* () Tj T* (Submit your calculations as a PDF plus a short explanation in the portal.) Tj T* (The organizer's final geometry and test conditions are pending.) Tj ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1196
+%%EOF

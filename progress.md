@@ -22,3 +22,26 @@ _No completed deliverables recorded yet._
 
 - Limited startup reading to the three project documents and directed agents to inspect only the code needed for the current task.
 - Clarified that project model preferences persist across chats and that agents should record the model actually used. Checked the updated guidance and confirmed all three role preferences are present.
+
+### 2026-12-17 — Stack research complete
+
+- Selected Next.js App Router, React Three Fiber, Three.js, and Supabase after comparing two alternatives. Checked current documentation in Context7 and verified registry compatibility for the proposed versions.
+- Requested GPT-6 Luna for the research subagent. The subagent could not independently confirm its runtime model. The main session is GPT-6.2 Sol.
+- At the user's direction, expanded the current implementation to a first draft of the full site with the AMR database.
+
+### 2026-12-17 — AMR database ready for integration
+
+- Applied the 2027 migration to AMR. Verified row-level security on both new tables, confirmed anonymous users lack SELECT permission, and confirmed the new 50 MiB attachment bucket is private.
+- Luna reviewed ownership policies and flagged a separate legacy bucket with an overly broad read policy. The preview leaves live applications closed pending organizer review and Auth verification.
+
+### 2026-12-17 — Lightweight draft captured
+
+- Visually demonstrated the launch screen, wormhole, three planets, and all six challenge routes. Playwright completed the walkthrough without page errors. The first-pass UI and assets are ready for feedback.
+- Requested Astra for the 3D frontend and Sol for challenges. Astra completed the UI pass. Sol wrote the challenge files before a rate limit interrupted its final report. The parent integrated the draft in GPT-6.2 Sol.
+- In Edge, Luna verified demo navigation at 390×844 and 320×720, reduced motion, and sample interactions for Kinematics, Drone Farm, and Filter Blocks without console or page errors. The production build passed on Node 22.
+
+### 2026-12-17 — Cinematic flight walkthrough captured
+
+- Requested GPT-6.3 Astra at medium effort for the continuous 3D chase camera, wormhole and particle effects, animated planets, atmospheric arrival, and pixel landscape beacons.
+- Playwright recorded the launch, warp, orbit hub, and all three descent and surface sequences without console or page errors. The Node 22 production build passed.
+- Added a database gate for the preview. Verified the switch is closed and all three write policies are restrictive. Verified all ten Drone Farm fields are solvable within the action budget.
